@@ -1,0 +1,22 @@
+湖口圖書館 v7：Firebase Spark + Google Apps Script + Gmail
+
+一、Firebase 不升級 Blaze。
+二、EmailJS 已移除。
+三、建立 Google Apps Script：
+1. 開啟 https://script.google.com/
+2. 建立新專案。
+3. 將 google-apps-script/Code.gs 全部貼上。
+4. 把 LIBRARY_EMAIL 改成圖書館 Gmail。
+5. 部署 → 新增部署 → 網頁應用程式。
+6. 執行身分：我。
+7. 誰可以存取：任何人。
+8. 完成授權並複製 Web App URL。
+
+四、回 booking.html，將 GAS_EMAIL_ENDPOINT 改成 Web App URL。
+五、重新部署：
+firebase deploy --only hosting,firestore:rules
+
+注意：
+- 不要把 Gmail 密碼或 OAuth 私密資料貼到聊天。
+- DAILY_LIMIT=50 是本系統自己的每日安全上限；Google 本身另有 Apps Script/Gmail 配額。
+- 達到配額時，寄信會失敗/停止，不會觸發 Firebase Cloud Functions 費用。

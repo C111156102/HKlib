@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f6f8f">
+<title>湖口鄉立圖書館｜學生志工服務預約</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --blue:#2f6f8f;--blue-dark:#24566f;--blue-soft:#eaf5f8;
+  --green:#5b8c72;--gold:#e8a52b;--ink:#26343d;--muted:#71808a;
+  --line:#dce6eb;--paper:#fff;--bg:#f4f8fa;--danger:#b84b4b;
+  --shadow:0 12px 35px rgba(36,72,88,.10)
+}
+body{
+  margin:0;color:var(--ink);
+  font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:linear-gradient(180deg,#eaf5f8 0,#f7fafb 300px,var(--bg) 100%);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}
+
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#2f6f8f,#4e8da4);
+  color:#fff;border-radius:26px;
+  padding:30px 30px 28px;margin-bottom:20px;
+  box-shadow:0 16px 38px rgba(47,111,143,.22)
+}
+.hero:after{
+  content:"";position:absolute;width:190px;height:190px;
+  border-radius:50%;right:-55px;top:-75px;
+  background:rgba(255,255,255,.10)
+}
+.hero:before{
+  content:"";position:absolute;width:100px;height:100px;
+  border-radius:50%;right:100px;bottom:-65px;
+  background:rgba(255,255,255,.08)
+}
+.hero-inner{position:relative;z-index:1}
+.hero-top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:24px;margin-bottom:18px
+}
+.hero-left{
+  display:flex;align-items:center;gap:18px;
+  min-width:0;flex-wrap:wrap
+}
+.brand{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:clamp(25px,3vw,34px);line-height:1.3;
+  font-weight:900;letter-spacing:.02em
+}
+.phone{
+  font-size:clamp(18px,2vw,24px);
+  font-weight:900;white-space:nowrap;letter-spacing:.02em
+}
+
+/* 電腦版 Logo：加大並保留完整比例 */
+.hero-logo{
+  width:180px !important;
+  height:180px !important;
+  min-width:180px;
+  max-width:none;
+  object-fit:contain;
+  display:block;
+  flex:0 0 180px;
+  position:relative;
+  z-index:2;
+}
+
+h1{
+  font-size:clamp(25px,4vw,34px);
+  margin:0 0 8px;letter-spacing:.02em
+}
+.hero p{margin:0;line-height:1.8;color:#eef8fb}
+.msg{margin-top:16px}
+
+.notice{
+  padding:13px 15px;border-radius:14px;margin:12px 0;
+  background:#fff6e6;color:#8a5a12;
+  border:1px solid #f2dfb8;line-height:1.7
+}
+.notice.success{background:#edf9f2;color:#28734d;border-color:#cbe9d8}
+.notice.error{background:#fff0f0;color:#a63d3d;border-color:#f0cccc}
+
+.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);
+  gap:20px
+}
+.card{
+  background:var(--paper);
+  border:1px solid rgba(220,230,235,.85);
+  border-radius:22px;padding:24px;
+  box-shadow:var(--shadow)
+}
+.card-head{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;gap:15px;margin-bottom:18px
+}
+.booking-title-row{
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap
+}
+.booking-title-row h2{margin:0}
+.student-only{
+  font-size:13px;font-weight:800;color:#d47f12;
+  background:#fff5df;border:1px solid #f0d49b;
+  border-radius:999px;padding:4px 9px;white-space:nowrap
+}
+.card h2{font-size:21px;margin:0 0 5px;color:var(--blue-dark)}
+.card-sub{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.icon{
+  flex:0 0 auto;width:42px;height:42px;border-radius:13px;
+  background:var(--blue-soft);display:grid;place-items:center;font-size:21px
+}
+label{display:block;font-weight:800;font-size:14px;margin:17px 0 7px}
+input{
+  width:100%;padding:13px 14px;border:1px solid var(--line);
+  border-radius:12px;background:#fbfdfe;color:var(--ink);
+  outline:none;transition:.18s
+}
+input:focus{
+  border-color:#72a9be;
+  box-shadow:0 0 0 4px rgba(47,111,143,.10);background:#fff
+}
+.field-note{font-size:12px;color:var(--muted);margin-top:6px}
+.period{
+  display:flex;align-items:center;gap:8px;
+  font-weight:900;color:var(--blue-dark);margin:20px 0 9px
+}
+.period:before{
+  content:"";width:4px;height:20px;
+  background:var(--gold);border-radius:5px
+}
+.period small{font-weight:600;color:var(--muted);font-size:12px}
+.slotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{
+  border:1.5px solid var(--line);padding:14px 10px;
+  border-radius:14px;text-align:center;background:#fff;
+  color:var(--ink);font-weight:800;transition:.18s
+}
+.slot:hover:not(:disabled){
+  border-color:#76aabd;transform:translateY(-1px);
+  box-shadow:0 5px 14px rgba(47,111,143,.10)
+}
+.slot:disabled{opacity:.45;cursor:not-allowed;background:#f3f6f7}
+.slot.selected{
+  border-color:var(--blue);background:#edf7fa;color:var(--blue-dark);
+  box-shadow:0 0 0 3px rgba(47,111,143,.12)
+}
+.action{
+  width:100%;border:0;border-radius:14px;padding:14px 16px;
+  font-weight:900;transition:.18s;margin-top:18px
+}
+.primary{
+  background:var(--gold);color:#fff;
+  box-shadow:0 7px 16px rgba(232,165,43,.22)
+}
+.primary:hover:not(:disabled){background:#d89217;transform:translateY(-1px)}
+.ghost{
+  background:var(--blue);color:#fff;
+  box-shadow:0 7px 16px rgba(47,111,143,.20)
+}
+.ghost:hover:not(:disabled){
+  background:var(--blue-dark);transform:translateY(-1px);
+  box-shadow:0 9px 18px rgba(36,86,111,.24)
+}
+button:disabled{cursor:not-allowed;opacity:.6}
+.cancel-card{height:max-content}
+.cancel-tip{
+  background:#f7fafb;border:1px dashed #cbdde4;
+  border-radius:14px;padding:13px 14px;color:#63747d;
+  font-size:13px;line-height:1.7;margin:15px 0
+}
+.result{font-size:15px;line-height:1.8;margin-top:14px}
+.code{
+  font-size:clamp(25px,5vw,34px);font-weight:950;
+  letter-spacing:3px;color:var(--blue-dark);
+  background:#fff8e7;border:1px dashed #e4b95f;
+  padding:12px 17px;border-radius:14px;
+  display:inline-block;margin:7px 0
+}
+.result-box{
+  background:#f8fbfc;border:1px solid var(--line);
+  border-radius:16px;padding:15px;margin-top:12px
+}
+.footer{text-align:center;color:#8a989f;font-size:12px;padding-top:20px}
+.loading{color:var(--muted);padding:10px 0}
+
+/* 平板 */
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .slotgrid{grid-template-columns:repeat(2,1fr)}
+  .hero-logo{
+    width:120px !important;height:120px !important;
+    min-width:120px;flex-basis:120px
+  }
+}
+
+/* 手機：Logo 維持原本大小 */
+@media(max-width:520px){
+  .wrap{padding:12px 10px 32px}
+  .hero{padding:23px 20px;border-radius:20px}
+  .hero-top{align-items:flex-start;gap:10px}
+  .hero-left{gap:10px;flex-wrap:wrap}
+  .brand{font-size:25px;white-space:normal}
+  .phone{font-size:16px;white-space:normal}
+  .hero-logo{
+    width:78px !important;height:78px !important;
+    min-width:78px;flex:0 0 78px;align-self:flex-start
+  }
+  .card{padding:19px;border-radius:19px}
+  .slotgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .slot{padding:13px 8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="hero-left">
+          <div class="brand">📚 湖口鄉立圖書館</div>
+          <div class="phone">聯絡電話：03-5990094</div>
+        </div>
+        <img class="hero-logo" src="library-logo.png" alt="湖口鄉立圖書館 Logo">
+      </div>
+      <h1>學生志工服務預約</h1>
+      <p>選擇服務日期與時段即可預約。上午最多 2 位、下午最多 2 位志工。</p>
+      <div id="msg"></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="booking-title-row">
+            <h2>我要預約</h2>
+            <span class="student-only">(僅限在校學生)</span>
+          </div>
+          <p class="card-sub">請依序填寫服務日期、時段及聯絡資料。</p>
+        </div>
+        <div class="icon">📝</div>
+      </div>
+
+      <label for="date">服務日期</label>
+      <input id="date" type="date">
+      <div id="closedMsg"></div>
+      <div id="slots"></div>
+
+      <label for="name">姓名</label>
+      <input id="name" placeholder="請輸入姓名" autocomplete="name">
+
+      <label for="phone">手機／電話</label>
+      <input id="phone" inputmode="tel" placeholder="請輸入聯絡電話" autocomplete="tel">
+
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="請輸入 Email" autocomplete="email">
+      <div class="field-note">預約成功後，系統會寄送通知信給您。</div>
+
+      <button id="bookBtn" class="action primary">確認送出預約</button>
+    </section>
+
+    <section class="card cancel-card">
+      <div class="card-head">
+        <div><h2>取消我的預約</h2><p class="card-sub">需要取消時，請使用原預約資料。</p></div>
+        <div class="icon">↩️</div>
+      </div>
+
+      <div class="cancel-tip">請輸入預約成功後取得的「預約代碼」及當時填寫的電話，系統會立即釋出名額。</div>
+
+      <label for="cancelCode">預約代碼</label>
+      <input id="cancelCode" placeholder="例如 HK123456" autocomplete="off">
+
+      <label for="cancelPhone">電話</label>
+      <input id="cancelPhone" inputmode="tel" placeholder="請輸入預約時的電話" autocomplete="tel">
+
+      <button id="cancelBtn" class="action ghost">查詢／取消預約</button>
+      <div id="cancelResult"></div>
+    </section>
+  </main>
+  <div class="footer">湖口鄉立圖書館｜學生志工服務預約系統</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyC7ZCXiLlKdpTpRmCzQFXgDE7paPNTv08Q",authDomain:"hklib-2c8ac.firebaseapp.com",projectId:"hklib-2c8ac",storageBucket:"hklib-2c8ac.firebasestorage.app",messagingSenderId:"971700281913",appId:"1:971700281913:web:2dffacc829a64fff66a3e8",measurementId:"G-BE78DSV0LR"};
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
+
+const GAS_EMAIL_ENDPOINT='https://script.google.com/macros/s/AKfycbz2M73EmV2gPSUVWuxcR17JLH3XupQGRjicw8-y0DTHfkzzpTlppK2p1I3r4TIlTWdnzQ/exec';
+async function sendNoticeEmail({type,to_email,to_name,name,date,start_time,end_time,booking_code}){
+  if(!GAS_EMAIL_ENDPOINT)return{ok:false,skipped:true};
+  try{await fetch(GAS_EMAIL_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type,to_email,to_name,name,date,start_time,end_time,booking_code})});return{ok:true}}
+  catch(err){console.error('Google Apps Script Email 失敗',err);return{ok:false,error:err}}
+}
+const AM=[['08:00','10:00'],['09:00','11:00'],['10:00','12:00'],['08:00','11:00'],['09:00','12:00'],['08:00','12:00']];
+const PM=[['13:00','15:00'],['14:00','16:00'],['15:00','17:00'],['13:00','16:00'],['14:00','17:00'],['13:00','17:00']];
+const AUTO_NATIONAL_HOLIDAYS={'01-01':'中華民國開國紀念日','02-28':'和平紀念日','10-10':'國慶日','10-25':'臺灣光復暨金門古寧頭大捷紀念日','12-25':'行憲紀念日'};
+const $=id=>document.getElementById(id);
+function today(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return`${y}-${m}-${day}`}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function msg(t,c='notice'){$('msg').innerHTML=t?`<div class="notice ${c}">${esc(t)}</div>`:''}
+function normPhone(v){return String(v).replace(/[^0-9]/g,'')}
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function getAutoNationalHoliday(date){const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(date||'');if(!m)return null;const key=`${m[1]}-${m[2]}`;return AUTO_NATIONAL_HOLIDAYS[key]?{type:'國定假日',note:AUTO_NATIONAL_HOLIDAYS[key]}:null}
+async function getClosed(date){
+  const auto=getAutoNationalHoliday(date);if(auto)return auto;
+  const snap=await db.collection('closed_dates').where('date','==',date).limit(1).get();
+  return snap.empty?null:snap.docs[0].data();
+}
+async function loadSlots(){
+  const date=$('date').value;$('slots').innerHTML='';$('closedMsg').innerHTML='';if(!date)return;
+  try{
+    const closed=await getClosed(date);
+    if(closed){$('closedMsg').innerHTML=`<div class="notice error">🚫 此日期為 ${esc(closed.type)}${closed.note?'：'+esc(closed.note):''}，無法預約。</div>`;return}
+    for(const[period,arr]of[['am',AM],['pm',PM]]){
+      const title=period==='am'?'上午':'下午';
+      const h=document.createElement('div');h.className='period';h.innerHTML=`${title} <small>最多 2 位志工</small>`;$('slots').appendChild(h);
+      const grid=document.createElement('div');grid.className='slotgrid';
+      const cap=await db.collection('capacities').doc(`${date}_${period}`).get();
+      const count=cap.exists?(cap.data().count||0):0;
+      arr.forEach(([s,e])=>{
+        const b=document.createElement('button');b.type='button';b.className='slot';b.dataset.period=period;b.dataset.start=s;b.dataset.end=e;
+        b.textContent=count>=2?`${s}–${e}（已額滿）`:`${s}–${e}`;b.disabled=count>=2;b.title=count>=2?'此時段已額滿':'選擇此時段';
+        b.onclick=()=>{document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};grid.appendChild(b)
+      });$('slots').appendChild(grid)
+    }
+  }catch(err){console.error(err);$('closedMsg').innerHTML='<div class="notice error">日期資料載入失敗，請重新整理頁面。</div>'}
+}
+$('date').value=today();$('date').onchange=loadSlots;loadSlots();
+
+$('bookBtn').onclick=async()=>{
+  msg('');const date=$('date').value,name=$('name').value.trim(),phone=normPhone($('phone').value),email=$('email').value.trim(),sel=document.querySelector('.slot.selected');
+  if(!date||!sel||!name||!phone||!email)return msg('請完整填寫日期、服務時段、姓名、電話及 Email。','error');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg('請輸入正確的 Email 地址。','error');
+  const btn=$('bookBtn');btn.disabled=true;btn.textContent='預約處理中…';
+  try{
+    const closed=await getClosed(date);if(closed)return msg('此日期已停止預約。','error');
+    const period=sel.dataset.period,startTime=sel.dataset.start,endTime=sel.dataset.end;
+    const bookingCode='HK'+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString().slice(-4);
+    const id=await sha256(bookingCode+'|'+phone),ref=db.collection('reservations').doc(id),capRef=db.collection('capacities').doc(`${date}_${period}`);
+    await db.runTransaction(async tx=>{
+      const cap=await tx.get(capRef),current=cap.exists?(cap.data().count||0):0;if(current>=2)throw new Error('FULL');
+      tx.set(ref,{bookingCode,date,period,startTime,endTime,name,phone,email,status:'active',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      tx.set(capRef,{date,period,count:current+1,lastActionId:id,lastAction:'booked',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+    });
+    $('name').value='';$('phone').value='';$('email').value='';document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));
+    $('msg').innerHTML=`<div class="notice success">🎉 預約成功！請務必記下您的預約代碼。</div>
+      <div class="card result-box"><div>您的預約代碼</div><div class="code">${esc(bookingCode)}</div>
+      <div>服務日期：${esc(date)}　${esc(startTime)}–${esc(endTime)}</div><div>請妥善保存此代碼，取消預約時需要使用。</div></div>`;
+    const mail=await sendNoticeEmail({type:'created',to_email:email,to_name:name,name,date,start_time:startTime,end_time:endTime,booking_code:bookingCode});
+    if(mail.ok)$('msg').innerHTML+=`<div class="notice success">✉️ 預約通知信已寄至 ${esc(email)}。</div>`;
+    else if(!mail.skipped)$('msg').innerHTML+='<div class="notice">預約已成功，但通知信目前寄送失敗；請先保留預約代碼。</div>';
+    await loadSlots()
+  }catch(e){console.error(e);msg(e.message==='FULL'?'剛才已被其他人預約，名額已額滿，請重新選擇。':'預約失敗：'+e.message,'error');await loadSlots()}
+  finally{btn.disabled=false;btn.textContent='確認送出預約'}
+};
+
+$('cancelBtn').onclick=async()=>{
+  $('cancelResult').innerHTML='';const code=$('cancelCode').value.trim().toUpperCase(),phone=normPhone($('cancelPhone').value);
+  if(!code||!phone){$('cancelResult').innerHTML='<div class="notice error">請輸入預約代碼與電話。</div>';return}
+  const btn=$('cancelBtn');btn.disabled=true;btn.textContent='處理中…';
+  try{
+    const id=await sha256(code+'|'+phone),ref=db.collection('reservations').doc(id),snap=await ref.get();
+    if(!snap.exists){$('cancelResult').innerHTML='<div class="notice error">找不到符合的預約。請確認代碼與電話。</div>';return}
+    const r=snap.data();
+    if(r.bookingCode!==code||r.phone!==phone){$('cancelResult').innerHTML='<div class="notice error">找不到符合的預約。</div>';return}
+    if(r.status==='cancelled'){$('cancelResult').innerHTML='<div class="notice">這筆預約已經取消。</div>';return}
+    const capRef=db.collection('capacities').doc(`${r.date}_${r.period}`);
+    await db.runTransaction(async tx=>{
+      const res=await tx.get(ref),cap=await tx.get(capRef);if(!res.exists||res.data().status==='cancelled')throw new Error('ALREADY');
+      const c=cap.exists?(cap.data().count||0):0;
+      tx.update(ref,{status:'cancelled',cancelledAt:firebase.firestore.FieldValue.serverTimestamp()});
+      tx.set(capRef,{count:Math.max(0,c-1),lastActionId:id,lastAction:'cancelled',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+    });
+    $('cancelResult').innerHTML='<div class="notice success">✅ 預約已取消，名額已釋出。</div>';
+    const mail=await sendNoticeEmail({type:'cancelled',to_email:r.email,to_name:r.name,name:r.name,date:r.date,start_time:r.startTime,end_time:r.endTime,booking_code:r.bookingCode});
+    if(mail.ok)$('cancelResult').innerHTML+='<div class="notice success">✉️ 取消通知信已寄出。</div>';
+    else if(!mail.skipped)$('cancelResult').innerHTML+='<div class="notice">預約已取消，但取消通知信寄送失敗。</div>';
+    await loadSlots()
+  }catch(e){console.error(e);$('cancelResult').innerHTML=`<div class="notice error">${e.message==='ALREADY'?'這筆預約已被取消。':'取消失敗：'+esc(e.message)}</div>`}
+  finally{btn.disabled=false;btn.textContent='查詢／取消預約'}
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>湖口圖書館｜志工服務管理後台</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+<style>
+:root{
+  --primary:#1769aa;
+  --primary-dark:#0d4f86;
+  --primary-soft:#eaf4fc;
+  --gold:#d49a27;
+  --gold-soft:#fff7e4;
+  --green:#2e7d5b;
+  --green-soft:#eaf7f0;
+  --red:#c94b4b;
+  --red-soft:#fff0f0;
+  --orange:#c86b19;
+  --orange-soft:#fff5e8;
+  --purple:#7555a8;
+  --purple-soft:#f3eefb;
+  --ink:#253746;
+  --muted:#6d7d89;
+  --line:#e2e9ee;
+  --bg:#f3f7fa;
+  --white:#fff;
+  --shadow:0 8px 28px rgba(36,62,82,.08);
+  --shadow-soft:0 3px 14px rgba(36,62,82,.07);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.55;
+}
+button,input,select{font:inherit}
+button{transition:.18s ease}
+.hidden{display:none!important}
+
+/* 登入 */
+#loginScreen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 16px;
+  background:
+    radial-gradient(circle at 15% 15%,rgba(255,255,255,.8),transparent 30%),
+    linear-gradient(135deg,#eaf4fb 0%,#f8fbfd 52%,#fff8e9 100%);
+}
+.login-card{
+  width:min(440px,100%);
+  padding:34px;
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:24px;
+  box-shadow:0 18px 55px rgba(38,71,95,.14);
+}
+.login-brand{text-align:center}
+.login-icon{
+  width:72px;height:72px;margin:0 auto 16px;
+  border-radius:22px;
+  display:grid;place-items:center;
+  background:var(--primary-soft);
+  font-size:38px;
+}
+.login-brand h1{margin:0;color:var(--primary-dark);font-size:25px}
+.login-subtitle{margin:7px 0 27px;color:var(--muted);font-size:14px}
+.form-group{margin-bottom:17px}
+label{display:block;margin-bottom:7px;font-weight:700;font-size:14px;color:#415463}
+.input-wrap{position:relative}
+input,select{
+  width:100%;
+  border:1px solid #ccd8df;
+  border-radius:11px;
+  padding:11px 13px;
+  font-size:15px;
+  background:#fff;
+  color:var(--ink);
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:#4e95c9;
+  box-shadow:0 0 0 4px rgba(23,105,170,.10);
+}
+.button{
+  border:0;border-radius:11px;padding:11px 17px;
+  cursor:pointer;font-weight:800;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.button:hover:not(:disabled){transform:translateY(-1px)}
+.button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.button-primary{background:var(--primary);color:#fff}
+.button-primary:hover:not(:disabled){background:var(--primary-dark)}
+.button-success{background:var(--green);color:#fff}
+.button-success:hover:not(:disabled){background:#24694b}
+.button-danger{background:var(--red);color:#fff}
+.button-danger:hover:not(:disabled){background:#aa3838}
+.button-warning{background:var(--orange);color:#fff}
+.button-secondary{background:#647985;color:#fff}
+.button-light{background:#edf2f5;color:#40525e}
+.login-btn{width:100%;padding:13px;margin-top:4px;font-size:15px}
+.message{
+  padding:12px 14px;border-radius:11px;margin-bottom:15px;
+  display:none;font-size:14px;
+}
+.message.success{display:block;background:var(--green-soft);color:#236846;border:1px solid #ccebd9}
+.message.error{display:block;background:var(--red-soft);color:#a83c3c;border:1px solid #f1cccc}
+.message.warning{display:block;background:var(--orange-soft);color:#9a5515;border:1px solid #f0d4ae}
+
+/* 後台 */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(23,105,170,.97);
+  color:#fff;padding:14px 24px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+  box-shadow:0 4px 18px rgba(22,61,91,.16);
+  backdrop-filter:blur(10px);
+}
+.brand-row{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:45px;height:45px;border-radius:13px;
+  display:grid;place-items:center;background:rgba(255,255,255,.16);
+  font-size:25px;
+}
+.topbar h1{margin:0;font-size:20px;letter-spacing:.2px}
+.subtitle{margin-top:2px;font-size:12px;opacity:.86}
+.user-area{display:flex;align-items:center;gap:11px;font-size:13px}
+.user-pill{
+  max-width:270px;padding:7px 11px;border-radius:999px;
+  background:rgba(255,255,255,.13);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.logout-btn{
+  border:0;background:#fff;color:var(--primary-dark);
+  padding:8px 13px;border-radius:9px;cursor:pointer;font-weight:800;
+}
+.container{max-width:1440px;margin:0 auto;padding:25px 20px 50px}
+.card{
+  background:#fff;border:1px solid rgba(215,225,231,.85);
+  border-radius:var(--radius);padding:22px;margin-bottom:19px;
+  box-shadow:var(--shadow-soft);
+}
+.card-title{
+  margin:0 0 17px;font-size:19px;color:#1d5e8f;
+  display:flex;align-items:center;gap:8px;
+}
+.section-kicker{
+  font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px;
+}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}
+.card-head .card-title{margin-bottom:0}
+.filter-row{
+  display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end
+}
+.filter-actions{display:flex;gap:8px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px
+}
+.stat-card{
+  position:relative;overflow:hidden;border-radius:15px;padding:17px 18px;
+  border:1px solid var(--line);background:#f8fafb
+}
+.stat-card:after{
+  content:"";position:absolute;right:-25px;top:-30px;width:90px;height:90px;
+  border-radius:50%;background:rgba(255,255,255,.6)
+}
+.stat-title{font-size:13px;color:var(--muted);font-weight:700}
+.stat-number{font-size:31px;line-height:1.1;font-weight:900;margin-top:6px}
+.stat-card.morning{background:var(--orange-soft);border-color:#f3dfc6}
+.stat-card.morning .stat-number{color:var(--orange)}
+.stat-card.afternoon{background:var(--purple-soft);border-color:#e2d8f2}
+.stat-card.afternoon .stat-number{color:var(--purple)}
+.stat-card.total{background:var(--primary-soft);border-color:#d6e8f5}
+.stat-card.total .stat-number{color:var(--primary)}
+.range-info{
+  margin-top:15px;padding:11px 14px;border-radius:10px;
+  background:var(--primary-soft);color:#19547d;font-size:13px;
+  border:1px solid #d7e9f5
+}
+.export-area{
+  display:flex;justify-content:space-between;align-items:center;gap:15px;
+  margin-top:18px;padding-top:17px;border-top:1px solid var(--line)
+}
+.export-description{color:var(--muted);font-size:13px}
+.export-description strong{color:#415461}
+.table-wrap{
+  overflow:auto;border:1px solid var(--line);border-radius:12px
+}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1050px}
+th,td{
+  border-bottom:1px solid var(--line);padding:12px 11px;text-align:left;
+  white-space:nowrap;font-size:13px
+}
+th{
+  background:#f4f7f9;color:#4a5d69;font-weight:800;
+  position:sticky;top:0;z-index:1
+}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f8fbfd}
+.badge{
+  display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;
+  font-size:12px;font-weight:800
+}
+.badge-am{background:#fff0dc;color:#a85a10}
+.badge-pm{background:#eee8fa;color:#674693}
+.badge-active{background:#e5f5ec;color:#26734e}
+.badge-cancelled{background:#ffebeb;color:#b33e3e}
+.empty,.loading{text-align:center;padding:38px;color:#80919b}
+.closed-form{
+  display:grid;grid-template-columns:170px 170px 1fr auto;gap:11px;align-items:end;
+  padding:15px;background:#f8fafb;border:1px solid var(--line);border-radius:13px
+}
+.closed-list{margin-top:16px;border-top:1px solid var(--line)}
+.closed-item{
+  display:grid;grid-template-columns:130px 130px 1fr auto;gap:12px;align-items:center;
+  padding:13px 5px;border-bottom:1px solid var(--line)
+}
+.closed-date{font-weight:900;color:#3c5361}
+.closed-note{color:var(--muted);font-size:13px}
+.cleanup-card{border:1px solid #f0d8b6;border-left:5px solid var(--orange)}
+.cleanup-warning,.cleanup-ok{
+  padding:14px 15px;border-radius:11px;margin-bottom:15px;line-height:1.7;font-size:14px
+}
+.cleanup-warning{background:#fff8eb;border:1px solid #f2d6ae;color:#76512d}
+.cleanup-ok{background:var(--green-soft);border:1px solid #cbe9d7;color:#276c49}
+.cleanup-info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.cleanup-info-box{
+  background:#f8fafb;border:1px solid var(--line);border-radius:12px;padding:14px
+}
+.cleanup-info-title{color:var(--muted);font-size:12px;margin-bottom:4px}
+.cleanup-info-value{font-size:18px;font-weight:900;color:#3a4e5a}
+.cleanup-buttons{display:flex;gap:9px;flex-wrap:wrap}
+.cleanup-record{
+  margin-top:16px;padding-top:15px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:13px;line-height:1.8
+}
+.step-box{
+  display:flex;align-items:flex-start;gap:11px;padding:12px 13px;margin-bottom:9px;
+  border-radius:11px;background:#fafcfd;border:1px solid var(--line)
+}
+.step-number{
+  width:27px;height:27px;min-width:27px;border-radius:50%;
+  background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px
+}
+.helper{font-size:12px;color:var(--muted);margin-top:5px}
+.divider{height:1px;background:var(--line);margin:4px 0 17px}
+
+/* 手機 */
+@media(max-width:900px){
+  .topbar{padding:13px 16px}
+  .filter-row{grid-template-columns:1fr 1fr}
+  .filter-actions{grid-column:1/-1}
+  .filter-actions .button{flex:1}
+  .stats{grid-template-columns:1fr}
+  .closed-form{grid-template-columns:1fr 1fr}
+  .closed-item{grid-template-columns:1fr 1fr}
+  .cleanup-info{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  #loginScreen{padding:16px}
+  .login-card{padding:25px 19px}
+  .topbar{position:relative;align-items:flex-start;flex-direction:column;padding:14px}
+  .brand-mark{width:40px;height:40px;font-size:22px}
+  .topbar h1{font-size:17px}
+  .user-area{width:100%;justify-content:space-between}
+  .user-pill{max-width:calc(100% - 75px)}
+  .container{padding:15px 10px 35px}
+  .card{padding:16px;border-radius:15px}
+  .card-title{font-size:17px}
+  .filter-row,.closed-form,.closed-item{grid-template-columns:1fr}
+  .filter-actions{grid-column:auto}
+  .export-area{flex-direction:column;align-items:stretch}
+  .cleanup-buttons .button{width:100%}
+  .closed-item{padding:14px 2px}
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-icon">📚</div>
+      <h1>湖口圖書館</h1>
+      <div class="login-subtitle">志工服務管理後台</div>
+    </div>
+    <div id="loginMessage" class="message"></div>
+    <div class="form-group">
+      <label for="loginEmail">館員 Email</label>
+      <input id="loginEmail" type="email" placeholder="請輸入館員 Email" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label for="loginPassword">密碼</label>
+      <input id="loginPassword" type="password" placeholder="請輸入密碼" autocomplete="current-password">
+    </div>
+    <button id="loginBtn" class="button button-primary login-btn">登入後台</button>
+  </div>
+</div>
+
+<div id="adminScreen" class="hidden">
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="brand-mark">📚</div>
+      <div>
+        <h1>湖口圖書館｜志工服務管理後台</h1>
+        <div class="subtitle">預約管理・統計報表・休館日・資料清理</div>
+      </div>
+    </div>
+    <div class="user-area">
+      <span id="userEmail" class="user-pill"></span>
+      <button id="logoutBtn" class="logout-btn">登出</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="globalMessage" class="message"></div>
+
+    <div id="cleanupCard" class="card cleanup-card hidden">
+      <div class="card-head">
+        <div>
+          <div class="section-kicker">資料保存管理</div>
+          <h2 class="card-title">🗂️ 每月資料清理</h2>
+        </div>
+      </div>
+      <div id="cleanupWarning" class="cleanup-warning"></div>
+      <div id="cleanupOk" class="cleanup-ok hidden"></div>
+
+      <div class="cleanup-info">
+        <div class="cleanup-info-box">
+          <div class="cleanup-info-title">目前已滿 1 個月</div>
+          <div id="cleanupCount" class="cleanup-info-value">0 筆</div>
+        </div>
+        <div class="cleanup-info-box">
+          <div class="cleanup-info-title">本次可刪除至</div>
+          <div id="cleanupCutoff" class="cleanup-info-value">—</div>
+        </div>
+        <div class="cleanup-info-box">
+          <div class="cleanup-info-title">上次清理</div>
+          <div id="lastCleanup" class="cleanup-info-value">尚無紀錄</div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-number">1</div>
+        <div><strong>建議先匯出資料備份</strong><div class="helper">可先把目前符合 1 個月保存期限的資料匯出成 Excel 保存；不會限制刪除時間。</div></div>
+      </div>
+      <div class="step-box">
+        <div class="step-number">2</div>
+        <div><strong>隨時刪除已滿 1 個月資料</strong><div class="helper">刪除按鈕不會因為過了每月 1 號而鎖定；只要有已滿 1 個月的資料，館員隨時都可以清理。</div></div>
+      </div>
+
+      <div class="cleanup-buttons">
+        <button id="cleanupExportBtn" class="button button-success">📥 ① 匯出可刪除資料</button>
+        <button id="cleanupDeleteBtn" class="button button-danger" disabled>🗑️ ② 刪除已滿 1 個月資料</button>
+      </div>
+      <div id="cleanupRecord" class="cleanup-record">尚無清理紀錄。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-kicker">RESERVATION MANAGEMENT</div>
+          <h2 class="card-title">📅 志工預約查詢</h2>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div>
+          <label for="startDate">開始日期</label>
+          <input id="startDate" type="date">
+        </div>
+        <div>
+          <label for="endDate">結束日期</label>
+          <input id="endDate" type="date">
+        </div>
+        <div>
+          <label for="periodFilter">時段</label>
+          <select id="periodFilter">
+            <option value="all">全部時段</option>
+            <option value="am">上午</option>
+            <option value="pm">下午</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button id="searchBtn" class="button button-primary">🔍 查詢</button>
+        </div>
+      </div>
+
+      <div id="rangeInfo" class="range-info">查詢期間：</div>
+
+      <div class="stats">
+        <div class="stat-card morning">
+          <div class="stat-title">上午人次</div>
+          <div id="morningCount" class="stat-number">0</div>
+        </div>
+        <div class="stat-card afternoon">
+          <div class="stat-title">下午人次</div>
+          <div id="afternoonCount" class="stat-number">0</div>
+        </div>
+        <div class="stat-card total">
+          <div class="stat-title">總預約人次</div>
+          <div id="totalCount" class="stat-number">0</div>
+        </div>
+      </div>
+
+      <div class="export-area">
+        <div class="export-description"><strong>📊 Excel 匯出</strong><br>Excel 會先放統計摘要，下方再放詳細志工名單。</div>
+        <button id="exportExcelBtn" class="button button-success">📥 匯出 Excel</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-kicker">BOOKING LIST</div>
+          <h2 class="card-title">👥 志工預約名單</h2>
+        </div>
+      </div>
+
+      <div id="tableLoading" class="loading hidden">資料讀取中，請稍候……</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>服務日期</th><th>星期</th><th>姓名</th><th>電話</th><th>Email</th>
+              <th>時段</th><th>上午／下午</th><th>預約編號</th><th>狀態</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="reservationTableBody">
+            <tr><td colspan="10" class="empty">請選擇日期後查詢</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-kicker">CLOSURE CALENDAR</div>
+          <h2 class="card-title">🚫 休館／清館／國定假日管理</h2>
+        </div>
+      </div>
+
+      <div id="closedMessage" class="message"></div>
+      <div class="closed-form">
+        <div>
+          <label for="closedDate">日期</label>
+          <input id="closedDate" type="date">
+        </div>
+        <div>
+          <label for="closedType">類型</label>
+          <select id="closedType">
+            <option value="國定假日">國定假日</option>
+            <option value="休館日">休館日</option>
+            <option value="清館日">清館日</option>
+            <option value="臨時休館">臨時休館</option>
+          </select>
+        </div>
+        <div>
+          <label for="closedNote">備註</label>
+          <input id="closedNote" type="text" placeholder="例如：春節、設備維修……">
+        </div>
+        <div>
+          <button id="addClosedBtn" class="button button-primary">＋ 新增</button>
+        </div>
+      </div>
+      <div id="closedList" class="closed-list"><div class="loading">資料讀取中……</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyC7ZCXiLlKdpTpRmCzQFXgDE7paPNTv08Q",
+  authDomain:"hklib-2c8ac.firebaseapp.com",
+  projectId:"hklib-2c8ac",
+  storageBucket:"hklib-2c8ac.firebasestorage.app",
+  messagingSenderId:"971700281913",
+  appId:"1:971700281913:web:2dffacc829a64fff66a3e8",
+  measurementId:"G-BE78DSV0LR"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+const GAS_EMAIL_ENDPOINT='https://script.google.com/macros/s/AKfycbz2M73EmV2gPSUVWuxcR17JLH3XupQGRjicw8-y0DTHfkzzpTlppK2p1I3r4TIlTWdnzQ/exec';
+
+async function sendNoticeEmail({type,to_email,to_name,name,date,start_time,end_time,booking_code}){
+  try{
+    await fetch(GAS_EMAIL_ENDPOINT,{
+      method:'POST',mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({type,to_email,to_name,name,date,start_time,end_time,booking_code})
+    });
+    return {ok:true};
+  }catch(error){console.error(error);return {ok:false,error};}
+}
+
+const $=id=>document.getElementById(id);
+const loginScreen=$('loginScreen'),adminScreen=$('adminScreen');
+const loginEmail=$('loginEmail'),loginPassword=$('loginPassword'),loginBtn=$('loginBtn'),loginMessage=$('loginMessage');
+const logoutBtn=$('logoutBtn'),userEmail=$('userEmail');
+const startDate=$('startDate'),endDate=$('endDate'),periodFilter=$('periodFilter'),searchBtn=$('searchBtn'),exportExcelBtn=$('exportExcelBtn');
+const reservationTableBody=$('reservationTableBody'),tableLoading=$('tableLoading');
+const morningCount=$('morningCount'),afternoonCount=$('afternoonCount'),totalCount=$('totalCount'),rangeInfo=$('rangeInfo'),globalMessage=$('globalMessage');
+const closedDate=$('closedDate'),closedType=$('closedType'),closedNote=$('closedNote'),addClosedBtn=$('addClosedBtn'),closedList=$('closedList'),closedMessage=$('closedMessage');
+const cleanupCard=$('cleanupCard'),cleanupWarning=$('cleanupWarning'),cleanupOk=$('cleanupOk'),cleanupCount=$('cleanupCount'),cleanupCutoff=$('cleanupCutoff'),lastCleanup=$('lastCleanup'),cleanupExportBtn=$('cleanupExportBtn'),cleanupDeleteBtn=$('cleanupDeleteBtn'),cleanupRecord=$('cleanupRecord');
+
+let currentUser=null,currentReservations=[],cleanupReservations=[];
+
+const WEEKDAYS=['日','一','二','三','四','五','六'];
+function getWeekday(dateString){return WEEKDAYS[new Date(dateString+'T00:00:00').getDay()];}
+function getTodayString(){
+  const now=new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+}
+function formatDateSlash(dateString){
+  if(!dateString)return '';
+  const p=dateString.split('-');
+  return p.length===3?`${p[0]}/${p[1]}/${p[2]}`:dateString;
+}
+
+/*
+  資料保存規則：
+  - 以「登記建立時間 createdAt」計算保存期限，不看服務日期。
+  - 資料滿 1 個月即可刪除。
+  - 每月 1 號顯示提醒；過了 1 號仍可隨時刪除。
+*/
+function subtractOneMonth(date){
+  const d=new Date(date);
+  const originalDay=d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth()-1);
+  const lastDay=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  d.setDate(Math.min(originalDay,lastDay));
+  return d;
+}
+function getCleanupCutoffDateObject(){
+  return subtractOneMonth(new Date());
+}
+function getCleanupCutoffDate(){
+  const cutoff=getCleanupCutoffDateObject();
+  return `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
+}
+function formatDateTime(value){
+  if(!value)return '';
+  let d=null;
+  if(value instanceof Date)d=value;
+  else if(value.toDate)d=value.toDate();
+  else if(value.seconds)d=new Date(value.seconds*1000);
+  if(!d||Number.isNaN(d.getTime()))return '';
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function showGlobalMessage(message,type='success'){
+  globalMessage.textContent=message;globalMessage.className='message '+type;
+  setTimeout(()=>globalMessage.className='message',5000);
+}
+function showLoginMessage(message,type='error'){loginMessage.textContent=message;loginMessage.className='message '+type;}
+function showClosedMessage(message,type='success'){
+  closedMessage.textContent=message;closedMessage.className='message '+type;
+  setTimeout(()=>closedMessage.className='message',4000);
+}
+
+loginBtn.addEventListener('click',async()=>{
+  const email=loginEmail.value.trim(),password=loginPassword.value;
+  if(!email||!password){showLoginMessage('請輸入 Email 和密碼');return;}
+  loginBtn.disabled=true;loginBtn.textContent='登入中……';
+  try{await auth.signInWithEmailAndPassword(email,password);}
+  catch(error){console.error(error);showLoginMessage('登入失敗，請確認 Email 與密碼是否正確。');}
+  finally{loginBtn.disabled=false;loginBtn.textContent='登入後台';}
+});
+loginPassword.addEventListener('keydown',event=>{if(event.key==='Enter')loginBtn.click();});
+logoutBtn.addEventListener('click',async()=>{await auth.signOut();});
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){
+    currentUser=null;loginScreen.classList.remove('hidden');adminScreen.classList.add('hidden');return;
+  }
+  try{
+    const adminDoc=await db.collection('admins').doc(user.uid).get();
+    if(!adminDoc.exists){await auth.signOut();showLoginMessage('此帳號沒有館員後台權限。');return;}
+    currentUser=user;userEmail.textContent=user.email||'館員';
+    loginScreen.classList.add('hidden');adminScreen.classList.remove('hidden');
+    setDefaultDates();
+    await loadReservations();
+    await loadClosedDates();
+    await loadCleanupStatus();
+  }catch(error){console.error(error);await auth.signOut();showLoginMessage('無法確認館員權限。');}
+});
+
+function setDefaultDates(){const today=getTodayString();startDate.value=today;endDate.value=today;}
+searchBtn.addEventListener('click',loadReservations);
+
+async function loadReservations(){
+  const start=startDate.value,end=endDate.value,period=periodFilter.value;
+  if(!start||!end){showGlobalMessage('請選擇開始日期與結束日期。','error');return;}
+  if(start>end){showGlobalMessage('開始日期不能晚於結束日期。','error');return;}
+  tableLoading.classList.remove('hidden');
+  try{
+    const snapshot=await db.collection('reservations').where('date','>=',start).where('date','<=',end).get();
+    let rows=[];snapshot.forEach(doc=>rows.push({_id:doc.id,...doc.data()}));
+    if(period!=='all')rows=rows.filter(r=>r.period===period);
+    rows.sort((a,b)=>{
+      const dc=String(a.date||'').localeCompare(String(b.date||''));if(dc!==0)return dc;
+      const pa=a.period==='am'?0:1,pb=b.period==='am'?0:1;if(pa!==pb)return pa-pb;
+      return String(a.startTime||'').localeCompare(String(b.startTime||''));
+    });
+    currentReservations=rows;
+    rangeInfo.textContent='查詢期間：'+formatDateSlash(start)+'～'+formatDateSlash(end);
+    renderReservations();updateStats();
+  }catch(error){
+    console.error(error);
+    reservationTableBody.innerHTML='<tr><td colspan="10" class="empty">讀取資料失敗。</td></tr>';
+    showGlobalMessage('讀取預約資料失敗。','error');
+  }finally{tableLoading.classList.add('hidden');}
+}
+
+function renderReservations(){
+  if(!currentReservations.length){
+    reservationTableBody.innerHTML='<tr><td colspan="10" class="empty">此查詢期間沒有預約資料。</td></tr>';return;
+  }
+  reservationTableBody.innerHTML=currentReservations.map(r=>{
+    const periodText=r.period==='am'?'上午':'下午',periodClass=r.period==='am'?'badge-am':'badge-pm';
+    const status=r.status==='cancelled'?'已取消':'已預約',statusClass=r.status==='cancelled'?'badge-cancelled':'badge-active';
+    let action='<span style="color:#9aa9b2;">—</span>';
+    if(r.status==='active')action=`<button class="button button-danger" style="padding:6px 10px;font-size:12px" onclick="cancelReservation('${escapeHtml(r._id)}')">取消</button>`;
+    return `<tr>
+      <td>${formatDateSlash(r.date)}</td><td>星期${getWeekday(r.date)}</td><td>${escapeHtml(r.name||'')}</td>
+      <td>${escapeHtml(r.phone||'')}</td><td>${escapeHtml(r.email||'')}</td>
+      <td>${escapeHtml((r.startTime||'')+'～'+(r.endTime||''))}</td>
+      <td><span class="badge ${periodClass}">${periodText}</span></td>
+      <td>${escapeHtml(r.bookingCode||'')}</td><td><span class="badge ${statusClass}">${status}</span></td><td>${action}</td>
+    </tr>`;
+  }).join('');
+}
+function updateStats(){
+  const active=currentReservations.filter(r=>r.status!=='cancelled');
+  morningCount.textContent=active.filter(r=>r.period==='am').length;
+  afternoonCount.textContent=active.filter(r=>r.period==='pm').length;
+  totalCount.textContent=active.length;
+}
+function escapeHtml(value){
+  return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+async function cancelReservation(reservationId){
+  const reservation=currentReservations.find(r=>r._id===reservationId);
+  if(!reservation){showGlobalMessage('找不到這筆預約。','error');return;}
+  const confirmed=confirm('確定要取消這筆志工預約嗎？\n\n姓名：'+reservation.name+'\n日期：'+formatDateSlash(reservation.date)+'\n時段：'+reservation.startTime+'～'+reservation.endTime);
+  if(!confirmed)return;
+  try{
+    const reservationRef=db.collection('reservations').doc(reservationId);
+    const capacityRef=db.collection('capacities').doc(reservation.date+'_'+reservation.period);
+    await db.runTransaction(async transaction=>{
+      const reservationSnap=await transaction.get(reservationRef);
+      if(!reservationSnap.exists)throw new Error('reservation_not_found');
+      const current=reservationSnap.data();
+      if(current.status==='cancelled')throw new Error('already_cancelled');
+      const capacitySnap=await transaction.get(capacityRef);
+      const count=capacitySnap.exists?Number(capacitySnap.data().count||0):0;
+      transaction.update(reservationRef,{status:'cancelled',cancelledAt:firebase.firestore.FieldValue.serverTimestamp(),cancelledBy:currentUser?currentUser.uid:null});
+      if(capacitySnap.exists)transaction.update(capacityRef,{count:Math.max(0,count-1),lastAction:'cancelled',lastActionId:reservationId,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    });
+    if(reservation.email)await sendNoticeEmail({type:'admin_cancelled',to_email:reservation.email,to_name:reservation.name,name:reservation.name,date:reservation.date,start_time:reservation.startTime,end_time:reservation.endTime,booking_code:reservation.bookingCode});
+    showGlobalMessage('預約已取消，名額已釋出。');
+    await loadReservations();
+  }catch(error){console.error(error);showGlobalMessage('取消預約失敗，請稍後再試。','error');}
+}
+
+exportExcelBtn.addEventListener('click',exportExcel);
+function buildExcelData(rows,title,start,end,periodText){
+  const active=rows.filter(r=>r.status!=='cancelled');
+  const am=active.filter(r=>r.period==='am').length,pm=active.filter(r=>r.period==='pm').length;
+  const data=[[title],['查詢期間',formatDateSlash(start)+'～'+formatDateSlash(end)],['查詢時段',periodText],[],['統計項目','人次'],['上午人次',am],['下午人次',pm],['總預約人次',active.length],[],['詳細預約名單'],['服務日期','星期','姓名','電話','Email','時段','上午／下午','預約編號','狀態']];
+  rows.forEach(r=>data.push([formatDateSlash(r.date),'星期'+getWeekday(r.date),r.name||'',r.phone||'',r.email||'',(r.startTime||'')+'～'+(r.endTime||''),r.period==='am'?'上午':'下午',r.bookingCode||'',r.status==='cancelled'?'已取消':'已預約']));
+  return data;
+}
+function downloadExcel(data,filename){
+  if(typeof XLSX==='undefined'){alert('Excel 功能載入失敗，請確認網路後重新整理。');return false;}
+  const worksheet=XLSX.utils.aoa_to_sheet(data);
+  worksheet['!cols']=[{wch:15},{wch:10},{wch:12},{wch:15},{wch:30},{wch:20},{wch:14},{wch:18},{wch:12}];
+  worksheet['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:9,c:0},e:{r:9,c:8}}];
+  const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,worksheet,'志工預約統計');XLSX.writeFile(workbook,filename);return true;
+}
+function exportExcel(){
+  const start=startDate.value,end=endDate.value,period=periodFilter.value;
+  if(!start||!end){alert('請先選擇日期。');return;}
+  let periodText='全部時段';if(period==='am')periodText='上午';if(period==='pm')periodText='下午';
+  const data=buildExcelData(currentReservations,'湖口圖書館志工服務預約統計',start,end,periodText);
+  const filename='湖口圖書館志工預約_'+start+'_至_'+end+'.xlsx';
+  if(downloadExcel(data,filename))showGlobalMessage('Excel 已匯出完成。');
+}
+
+async function loadCleanupStatus(){
+  cleanupCard.classList.remove('hidden');
+  const cutoff=getCleanupCutoffDate();
+  cleanupCutoff.textContent=formatDateSlash(cutoff);
+
+  try{
+    // 以「登記建立時間 createdAt」計算保存期限，不使用服務日期。
+    // 目前時間往前 1 個月以前的資料，都可以隨時清理。
+    const cutoffDate=getCleanupCutoffDateObject();
+    const cutoffTimestamp=firebase.firestore.Timestamp.fromDate(cutoffDate);
+    const snapshot=await db.collection('reservations')
+      .where('createdAt','<=',cutoffTimestamp)
+      .get();
+
+    cleanupReservations=[];
+    snapshot.forEach(doc=>cleanupReservations.push({_id:doc.id,...doc.data()}));
+
+    // 以建立時間排序，讓館員知道哪些資料最舊。
+    cleanupReservations.sort((a,b)=>{
+      const at=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+      const bt=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+      return at-bt;
+    });
+
+    cleanupCount.textContent=cleanupReservations.length+' 筆';
+
+    const recordDoc=await db.collection('settings').doc('data_cleanup').get();
+    const record=recordDoc.exists?recordDoc.data():null;
+
+    if(record){
+      lastCleanup.textContent=formatDateSlash(record.cleanupDate);
+      cleanupRecord.innerHTML=
+        '上次清理日期：'+formatDateSlash(record.cleanupDate)+
+        '<br>清理筆數：'+Number(record.deletedCount||0)+' 筆';
+    }else{
+      lastCleanup.textContent='尚無紀錄';
+      cleanupRecord.textContent='尚無清理紀錄。';
+    }
+
+    const today=new Date();
+    const isFirstDay=today.getDate()===1;
+    const needsCleanup=cleanupReservations.length>0;
+
+    // 刪除按鈕只在「沒有可刪資料」時停用，絕不因日期或月份鎖死。
+    cleanupDeleteBtn.disabled=!needsCleanup;
+    cleanupExportBtn.disabled=!needsCleanup;
+
+    if(isFirstDay&&needsCleanup){
+      cleanupWarning.classList.remove('hidden');
+      cleanupOk.classList.add('hidden');
+      cleanupWarning.innerHTML=
+        '<strong>🔔 每月 1 號資料清理提醒</strong><br>'+
+        '目前有 <strong>'+cleanupReservations.length+' 筆</strong> 登記資料已滿 1 個月，可以刪除。'+
+        '<br>建議先匯出 Excel 備份，再進行清理；今天沒有刪除也沒關係，之後仍可隨時刪除。';
+    }else if(needsCleanup){
+      cleanupWarning.classList.remove('hidden');
+      cleanupOk.classList.add('hidden');
+      cleanupWarning.innerHTML=
+        '<strong>📌 目前有 '+cleanupReservations.length+' 筆資料可以清理</strong><br>'+
+        '這些資料已滿 1 個月。刪除功能不受日期限制，館員現在或之後任何時間都可以清理。';
+    }else{
+      cleanupWarning.classList.add('hidden');
+      cleanupOk.classList.remove('hidden');
+      cleanupOk.innerHTML=
+        '✅ 目前沒有已滿 1 個月的登記資料需要刪除。<br>'+
+        '系統會在資料滿 1 個月後列入可清理名單。';
+    }
+  }catch(error){
+    console.error('清理資料讀取失敗：',error);
+    cleanupDeleteBtn.disabled=true;
+    cleanupExportBtn.disabled=true;
+    cleanupWarning.classList.remove('hidden');
+    cleanupOk.classList.add('hidden');
+    cleanupWarning.innerHTML='⚠️ 無法讀取資料清理狀態，請重新整理頁面。';
+  }
+}
+
+cleanupExportBtn.addEventListener('click',exportCleanupData);
+
+async function exportCleanupData(){
+  if(!cleanupReservations.length){
+    alert('目前沒有已滿 1 個月、可以清理的資料。');
+    return;
+  }
+
+  const cutoff=getCleanupCutoffDate();
+  const today=getTodayString();
+
+  // 清理備份以「登記時間」為主，避免館員誤以為是依服務日期刪除。
+  const data=[
+    ['湖口圖書館志工服務－資料清理備份'],
+    ['備份用途','本 Excel 為已滿 1 個月資料的刪除前備份，請館員妥善保存。'],
+    ['備份日期',formatDateSlash(today)],
+    ['刪除條件','登記建立時間於 '+formatDateSlash(cutoff)+' 以前的資料'],
+    [],
+    ['詳細資料'],
+    ['登記時間','服務日期','星期','姓名','電話','Email','時段','上午／下午','預約編號','狀態']
+  ];
+
+  cleanupReservations.forEach(r=>{
+    data.push([
+      formatDateTime(r.createdAt),
+      formatDateSlash(r.date),
+      '星期'+getWeekday(r.date),
+      r.name||'',
+      r.phone||'',
+      r.email||'',
+      (r.startTime||'')+'～'+(r.endTime||''),
+      r.period==='am'?'上午':'下午',
+      r.bookingCode||'',
+      r.status==='cancelled'?'已取消':'已預約'
+    ]);
+  });
+
+  const filename='湖口圖書館志工資料清理備份_登記滿1個月_至_'+cutoff+'.xlsx';
+  if(!downloadCleanupExcel(data,filename))return;
+  showGlobalMessage('可刪除資料 Excel 已匯出完成。','success');
+}
+
+function downloadCleanupExcel(data,filename){
+  if(typeof XLSX==='undefined'){
+    alert('Excel 功能載入失敗，請確認網路後重新整理。');
+    return false;
+  }
+  const worksheet=XLSX.utils.aoa_to_sheet(data);
+  worksheet['!cols']=[
+    {wch:20},{wch:15},{wch:10},{wch:12},{wch:15},
+    {wch:30},{wch:20},{wch:14},{wch:18},{wch:12}
+  ];
+  worksheet['!merges']=[
+    {s:{r:0,c:0},e:{r:0,c:9}},
+    {s:{r:5,c:0},e:{r:5,c:9}}
+  ];
+  const workbook=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook,worksheet,'資料清理備份');
+  XLSX.writeFile(workbook,filename);
+  return true;
+}
+
+cleanupDeleteBtn.addEventListener('click',deleteOldReservations);
+
+async function deleteOldReservations(){
+  if(!cleanupReservations.length){
+    alert('目前沒有已滿 1 個月、可以刪除的資料。');
+    return;
+  }
+
+  // 刪除前重新查一次，避免畫面停留太久後把新資料誤刪除。
+  let latestReservations=[];
+  try{
+    const cutoffDate=getCleanupCutoffDateObject();
+    const cutoffTimestamp=firebase.firestore.Timestamp.fromDate(cutoffDate);
+    const latest=await db.collection('reservations')
+      .where('createdAt','<=',cutoffTimestamp)
+      .get();
+    latest.forEach(doc=>latestReservations.push({_id:doc.id,...doc.data()}));
+  }catch(error){
+    console.error(error);
+    showGlobalMessage('重新確認可刪除資料失敗，請稍後再試。','error');
+    return;
+  }
+
+  if(!latestReservations.length){
+    await loadCleanupStatus();
+    showGlobalMessage('目前已沒有符合 1 個月保存期限的資料。','warning');
+    return;
+  }
+
+  const cutoff=getCleanupCutoffDate();
+  const count=latestReservations.length;
+
+  if(!confirm(
+    '⚠️ 資料刪除確認\n\n'+
+    '目前有 '+count+' 筆登記資料已滿 1 個月。\n\n'+
+    '刪除條件：登記建立時間於 '+formatDateSlash(cutoff)+' 以前\n\n'+
+    '系統建議先匯出 Excel 備份。\n\n'+
+    '確定要繼續嗎？'
+  ))return;
+
+  if(!confirm(
+    '最後確認！\n\n'+
+    '這 '+count+' 筆資料刪除後將無法從本後台復原。\n\n'+
+    '確定要永久刪除嗎？'
+  ))return;
+
+  cleanupDeleteBtn.disabled=true;
+  cleanupExportBtn.disabled=true;
+  cleanupDeleteBtn.textContent='刪除處理中……';
+
+  try{
+    let deletedCount=0;
+
+    // Firestore 每批最多 500 筆，這裡採 400 筆一批。
+    for(let i=0;i<latestReservations.length;i+=400){
+      const batch=db.batch();
+      const chunk=latestReservations.slice(i,i+400);
+      chunk.forEach(item=>batch.delete(db.collection('reservations').doc(item._id)));
+      await batch.commit();
+      deletedCount+=chunk.length;
+    }
+
+    const cleanupDate=getTodayString();
+    await db.collection('settings').doc('data_cleanup').set({
+      cleanupDate,
+      cutoffDate:cutoff,
+      deletedCount,
+      deletedBy:currentUser?currentUser.uid:'',
+      deletedByEmail:currentUser?currentUser.email:'',
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    cleanupReservations=[];
+    cleanupDeleteBtn.textContent='🗑️ ② 刪除已滿 1 個月資料';
+
+    showGlobalMessage('資料清理完成，共刪除 '+deletedCount+' 筆資料。');
+
+    await loadCleanupStatus();
+    await loadReservations();
+  }catch(error){
+    console.error('資料清理失敗：',error);
+    cleanupDeleteBtn.disabled=false;
+    cleanupExportBtn.disabled=false;
+    cleanupDeleteBtn.textContent='🗑️ ② 刪除已滿 1 個月資料';
+    showGlobalMessage('資料清理失敗，請稍後再試。','error');
+  }
+}
+
+addClosedBtn.addEventListener('click',addClosedDate);
+async function addClosedDate(){
+  const date=closedDate.value,type=closedType.value,note=closedNote.value.trim();
+  if(!date){showClosedMessage('請選擇日期。','error');return;}
+  try{
+    await db.collection('closed_dates').add({date,type,note,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser?currentUser.uid:null});
+    closedDate.value='';closedNote.value='';showClosedMessage('休館日期已新增。');await loadClosedDates();
+  }catch(error){console.error(error);showClosedMessage('新增失敗，請稍後再試。','error');}
+}
+async function loadClosedDates(){
+  closedList.innerHTML='<div class="loading">資料讀取中……</div>';
+  try{
+    const snapshot=await db.collection('closed_dates').orderBy('date','asc').get();
+    if(snapshot.empty){closedList.innerHTML='<div class="empty">目前沒有設定休館日期。</div>';return;}
+    const items=[];snapshot.forEach(doc=>items.push({id:doc.id,...doc.data()}));
+    closedList.innerHTML=items.map(item=>`<div class="closed-item">
+      <div class="closed-date">${formatDateSlash(item.date)}</div>
+      <div>${escapeHtml(item.type||'')}</div>
+      <div class="closed-note">${escapeHtml(item.note||'')}</div>
+      <div><button class="button button-danger" style="padding:6px 10px;font-size:12px" onclick="deleteClosedDate('${escapeHtml(item.id)}')">刪除</button></div>
+    </div>`).join('');
+  }catch(error){console.error(error);closedList.innerHTML='<div class="empty">讀取失敗，請稍後再試。</div>';}
+}
+async function deleteClosedDate(id){
+  if(!confirm('確定要刪除這個休館日期嗎？'))return;
+  try{
+    await db.collection('closed_dates').doc(id).delete();showClosedMessage('休館日期已刪除。');await loadClosedDates();
+  }catch(error){console.error(error);showClosedMessage('刪除失敗，請稍後再試。','error');}
+}
+</script>
+</body>
+</html>
